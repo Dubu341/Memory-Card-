@@ -8,21 +8,21 @@ function App() {
   const [fetchedCards, setFetchedCards] = useState([]);
   const [score, setScore] = useState(0);
   const [cardClicked, setCardClicked] = useState(new Set());
+  const [bestScore, setBestScore] = useState(0);
 
   function nextTurn(id) {
-    setCardClicked((prev) => new Set(prev).add(id));
-    compare(id); //they gotta be in this order fragile code
+    if (cardClicked.has(id)) {
+      setScore(0);
+      setCardClicked(new Set());
+    } else {
+      const newScore = score + 1;
+      setScore(newScore);
+      if (newScore >= bestScore) setBestScore(newScore);
+      setCardClicked((prev) => new Set(prev).add(id));
+    }
     shuffleCards();
   }
 
-  function compare(id) {
-    //TODO: But what about when all is clicked do something about it
-    if (!cardClicked.has(id)) setScore(score + 1);
-    else {
-      setScore(0);
-      setCardClicked(new Set());
-    }
-  }
   function shuffleCards() {
     setFetchedCards(shuffle(fetchedCards));
   }
@@ -38,6 +38,7 @@ function App() {
   return (
     <>
       <p>Score: {score}</p>
+      <p>Best score: {bestScore}</p>
       <div className="cardLayout">
         {fetchedCards.map((apiResponse) => (
           <div
