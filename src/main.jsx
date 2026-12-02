@@ -2,6 +2,8 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "../src/styles/index.css";
 import App from "./App";
+import "@fontsource/orbitron";
+import "@fontsource/chakra-petch";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
