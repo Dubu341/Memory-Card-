@@ -5,25 +5,52 @@ import { useEffect, useState } from "react";
 const cardsId = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 function App() {
-  const [fetchedCards, setFechedCards] = useState([]);
+  const [fetchedCards, setFetchedCards] = useState([]);
+  const [score, setScore] = useState(0);
+  const [cardClicked, setCardClicked] = useState(new Set());
 
+  function nextTurn(id) {
+    setCardClicked((prev) => new Set(prev).add(id));
+    compare(id); //they gotta be in this order fragile code
+    shuffleCards();
+  }
+
+  function compare(id) {
+    //TODO: But what about when all is clicked do something about it
+    if (!cardClicked.has(id)) setScore(score + 1);
+    else {
+      setScore(0);
+      setCardClicked(new Set());
+    }
+  }
   function shuffleCards() {
-    setFechedCards(shuffle(fetchedCards));
+    setFetchedCards(shuffle(fetchedCards));
   }
 
   useEffect(() => {
     async function fetchCards() {
-      setFechedCards(await Promise.all(cardsId.map((id) => GetCard(id))));
+      setFetchedCards(await Promise.all(cardsId.map((id) => GetCard(id))));
     }
     fetchCards();
   }, []);
 
-  return fetchedCards.map((apiResponse) => (
-    <div key={apiResponse.digiId} onClick={shuffleCards}>
-      <img src={apiResponse.image} alt={apiResponse.name} />
-      <p>{apiResponse.name}</p>
-    </div>
-  ));
+  //TODO : fix crashing on null response
+  return (
+    <>
+      <p>Score: {score}</p>
+      <div className="cardLayout">
+        {fetchedCards.map((apiResponse) => (
+          <div
+            key={apiResponse.digiId}
+            onClick={() => nextTurn(apiResponse.digiId)}
+          >
+            <img src={apiResponse.image} alt={apiResponse.name} />
+            <p>{apiResponse.name}</p>
+          </div>
+        ))}
+      </div>
+    </>
+  );
 }
 
 export default App;
